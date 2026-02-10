@@ -28,4 +28,3 @@ ansible-nginx-role-lab/
         └── templates/
             └── nginx.conf.j2
 
-
