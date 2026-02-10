@@ -1,0 +1,5 @@
+---
+# defaults file for roles/nginx
+nginx_port: 9090
+health_page: "OK"
+

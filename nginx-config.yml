@@ -1,0 +1,37 @@
+- name: Configure nginx on port 8090 with health endpoint
+  hosts: local
+  become: yes
+
+  tasks:
+    - name: Install nginx
+      yum:
+        name: nginx
+        state: present
+
+    - name: Allow nginx to use port 8090 (SELinux)
+      command: semanage port -a -t http_port_t -p tcp 8090
+      ignore_errors: yes
+
+    - name: Change nginx port from 80 to 8090
+      replace:
+        path: /etc/nginx/nginx.conf
+        regexp: 'listen\s+80;'
+        replace: 'listen       8090;'
+
+    - name: Change nginx IPv6 port from 80 to 8090
+      replace:
+        path: /etc/nginx/nginx.conf
+        regexp: 'listen\s+\[::\]:80;'
+        replace: 'listen       [::]:8090;'
+
+    - name: Create health check page
+      copy:
+        dest: /usr/share/nginx/html/health
+        content: "OK\n"
+
+    - name: Restart nginx
+      service:
+        name: nginx
+        state: restarted
+        enabled: yes
+

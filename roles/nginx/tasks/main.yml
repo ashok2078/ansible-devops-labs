@@ -1,0 +1,22 @@
+- name: Install nginx
+  yum:
+    name: nginx
+    state: present
+
+- name: Allow nginx port in SELinux
+  command: semanage port -a -t http_port_t -p tcp {{ nginx_port }}
+  ignore_errors: yes
+
+- name: Deploy nginx configuration from template
+  template:
+    src: nginx.conf.j2
+    dest: /etc/nginx/nginx.conf
+    mode: "0644"
+  notify: restart nginx
+
+- name: Enable and start nginx
+  service:
+    name: nginx
+    state: started
+    enabled: yes
+
